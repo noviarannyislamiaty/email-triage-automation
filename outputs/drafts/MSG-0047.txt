@@ -1,0 +1,9 @@
+[DRAFT - NOT SENT - requires human review before sending]
+Subject: Re: Bug: the site is down
+
+Hi Hiro,
+
+Thanks for reporting this (ticket TCK-58896). Our support engineer is looking into it and will update you within 8 hours. If anything changes, reply to this email.
+
+Best,
+Brightloom Support

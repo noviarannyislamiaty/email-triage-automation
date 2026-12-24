@@ -1,0 +1,285 @@
+{
+  "workflow": "brightloom-inbox-triage",
+  "n_train": 336,
+  "n_inbox": 144,
+  "nodes": [
+    {
+      "id": "ingest",
+      "type": "ingest.json",
+      "items_out": 144,
+      "ms": 1.3
+    },
+    {
+      "id": "classify",
+      "type": "classify.tfidf_logreg",
+      "items_out": 144,
+      "ms": 7464.6
+    },
+    {
+      "id": "extract",
+      "type": "extract.regex",
+      "items_out": 144,
+      "ms": 9.8
+    },
+    {
+      "id": "priority",
+      "type": "priority.score",
+      "items_out": 144,
+      "ms": 14.3
+    },
+    {
+      "id": "route",
+      "type": "route.rules",
+      "items_out": 144,
+      "ms": 0.1
+    },
+    {
+      "id": "draft",
+      "type": "draft.template",
+      "items_out": 144,
+      "ms": 8.6
+    },
+    {
+      "id": "log",
+      "type": "log.sheet",
+      "items_out": 144,
+      "ms": 198.7
+    },
+    {
+      "id": "digest",
+      "type": "digest.daily",
+      "items_out": 144,
+      "ms": 0.9
+    }
+  ],
+  "classification": {
+    "accuracy": 0.9306,
+    "macro_f1": 0.9305,
+    "labels": [
+      "sales_lead",
+      "support",
+      "billing",
+      "spam",
+      "partnership",
+      "job_application"
+    ],
+    "confusion_matrix": [
+      [
+        22,
+        0,
+        0,
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        22,
+        2,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        23,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        24,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        20,
+        3
+      ],
+      [
+        0,
+        0,
+        1,
+        0,
+        0,
+        23
+      ]
+    ],
+    "per_class": {
+      "sales_lead": {
+        "precision": 0.9565,
+        "recall": 0.9167,
+        "f1-score": 0.9362,
+        "support": 24.0
+      },
+      "support": {
+        "precision": 0.9565,
+        "recall": 0.9167,
+        "f1-score": 0.9362,
+        "support": 24.0
+      },
+      "billing": {
+        "precision": 0.8846,
+        "recall": 0.9583,
+        "f1-score": 0.92,
+        "support": 24.0
+      },
+      "spam": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 24.0
+      },
+      "partnership": {
+        "precision": 0.9524,
+        "recall": 0.8333,
+        "f1-score": 0.8889,
+        "support": 24.0
+      },
+      "job_application": {
+        "precision": 0.8519,
+        "recall": 0.9583,
+        "f1-score": 0.902,
+        "support": 24.0
+      }
+    },
+    "n": 144
+  },
+  "priority_eval": {
+    "urgency_agreement": 0.6736,
+    "high_urgency_recall": 0.92,
+    "n": 144
+  },
+  "routing_eval": {
+    "auto_routed": 138,
+    "auto_routed_correct_rate": 0.9638,
+    "sent_to_review": 6,
+    "review_items_misclassified": 5
+  },
+  "routing": {
+    "support-desk": 23,
+    "finance": 25,
+    "hiring": 23,
+    "quarantine": 24,
+    "partnerships": 21,
+    "sales-pipeline": 22,
+    "human-review": 6
+  },
+  "priority_counts": {
+    "P1": 12,
+    "P2": 26,
+    "P3": 38,
+    "P4": 68
+  },
+  "needs_review": 6,
+  "drafts": {
+    "offline": 114,
+    "none": 24,
+    "skipped": 6
+  },
+  "digest": {
+    "2026-12-07": {
+      "total": 31,
+      "by_category": {
+        "support": 6,
+        "billing": 5,
+        "job_application": 6,
+        "spam": 3,
+        "partnership": 5,
+        "sales_lead": 6
+      },
+      "by_priority": {
+        "P3": 10,
+        "P4": 12,
+        "P2": 7,
+        "P1": 2
+      },
+      "needs_review": 0,
+      "drafts_ready": 28
+    },
+    "2026-12-08": {
+      "total": 34,
+      "by_category": {
+        "billing": 8,
+        "spam": 4,
+        "partnership": 5,
+        "support": 7,
+        "sales_lead": 3,
+        "job_application": 7
+      },
+      "by_priority": {
+        "P3": 8,
+        "P4": 16,
+        "P2": 7,
+        "P1": 3
+      },
+      "needs_review": 2,
+      "drafts_ready": 28
+    },
+    "2026-12-09": {
+      "total": 20,
+      "by_category": {
+        "support": 2,
+        "spam": 7,
+        "job_application": 3,
+        "partnership": 3,
+        "billing": 2,
+        "sales_lead": 3
+      },
+      "by_priority": {
+        "P2": 3,
+        "P4": 12,
+        "P1": 2,
+        "P3": 3
+      },
+      "needs_review": 0,
+      "drafts_ready": 13
+    },
+    "2026-12-10": {
+      "total": 33,
+      "by_category": {
+        "job_application": 7,
+        "sales_lead": 7,
+        "partnership": 7,
+        "support": 3,
+        "billing": 5,
+        "spam": 4
+      },
+      "by_priority": {
+        "P4": 17,
+        "P3": 8,
+        "P2": 6,
+        "P1": 2
+      },
+      "needs_review": 2,
+      "drafts_ready": 27
+    },
+    "2026-12-11": {
+      "total": 26,
+      "by_category": {
+        "support": 5,
+        "sales_lead": 4,
+        "billing": 6,
+        "partnership": 1,
+        "spam": 6,
+        "job_application": 4
+      },
+      "by_priority": {
+        "P2": 3,
+        "P1": 3,
+        "P3": 9,
+        "P4": 11
+      },
+      "needs_review": 2,
+      "drafts_ready": 18
+    }
+  }
+}

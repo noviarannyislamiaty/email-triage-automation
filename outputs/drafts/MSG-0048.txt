@@ -1,0 +1,9 @@
+[DRAFT - NOT SENT - requires human review before sending]
+Subject: Re: Bug: checkout shows a blank page
+
+Hi Jonah,
+
+Thanks for reporting this (ticket TCK-47230). Our support engineer is looking into it and will update you within 8 hours. If anything changes, reply to this email.
+
+Best,
+Brightloom Support

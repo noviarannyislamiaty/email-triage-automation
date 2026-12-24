@@ -1,0 +1,9 @@
+[DRAFT - NOT SENT - requires human review before sending]
+Subject: Re: [TCK-42096] Problem with our checkout
+
+Hi Greta,
+
+Thanks for reporting this (ticket TCK-42096). Our support engineer is looking into it and will update you within 2 hours. If anything changes, reply to this email.
+
+Best,
+Brightloom Support

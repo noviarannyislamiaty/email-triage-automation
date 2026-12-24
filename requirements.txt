@@ -1,0 +1,8 @@
+scikit-learn>=1.3
+numpy>=1.24
+matplotlib>=3.7
+PyYAML>=6.0
+openpyxl>=3.1
+pytest>=7.4
+# Optional, only for `--provider claude`:
+# anthropic

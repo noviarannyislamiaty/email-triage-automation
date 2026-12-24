@@ -1,0 +1,9 @@
+[DRAFT - NOT SENT - requires human review before sending]
+Subject: Re: Support request TCK-79774
+
+Hi Tomas,
+
+Thanks for reporting this (ticket TCK-79774). Our support engineer is looking into it and will update you within 2 hours. If anything changes, reply to this email.
+
+Best,
+Brightloom Support

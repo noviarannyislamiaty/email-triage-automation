@@ -1,0 +1,79 @@
+# Brightloom Creative Studio (fictional) - shared inbox triage workflow.
+# Each node maps to a registered Python node type in triage/workflow.py
+# and to an n8n node in workflows/n8n_workflow.json (see README mapping table).
+name: brightloom-inbox-triage
+version: 1
+nodes:
+  - id: ingest
+    type: ingest.json
+    params:
+      path: data/emails.json
+      split: test            # the held-out split plays the role of the live inbox
+
+  - id: classify
+    type: classify.tfidf_logreg
+    params:
+      C: 4.0
+
+  - id: extract
+    type: extract.regex
+
+  - id: priority
+    type: priority.score
+    params:
+      category_base: {support: 35, billing: 30, sales_lead: 30, partnership: 15, job_application: 5, spam: 0}
+      keywords: [urgent, asap, critical, today, blocking, overdue, down, "right now"]
+      keyword_points: 15
+      keyword_cap: 30
+      amount_tiers:
+        - {min: 20000, points: 15}
+        - {min: 5000, points: 5}
+      deadline_days: 3
+      deadline_points: 15
+      vip_domains: [harborlighthomegoods.example, lumorabikes.example, quillmerelegal.example]
+      vip_points: 15
+      thresholds: {P1: 70, P2: 50, P3: 30}
+
+  - id: route
+    type: route.rules
+    params:
+      min_confidence: 0.45
+      review_queue: human-review
+      escalation_channel: "#inbox-escalations"
+      escalate_priorities: [P1]
+      sla_hours: {P1: 2, P2: 8, P3: 24, P4: 72}
+      queues:
+        sales_lead:      {queue: sales-pipeline, owner: new-business}
+        support:         {queue: support-desk, owner: support-oncall}
+        billing:         {queue: finance, owner: accounts}
+        partnership:     {queue: partnerships, owner: partnerships-lead}
+        job_application: {queue: hiring, owner: studio-ops}
+        spam:            {queue: quarantine, owner: nobody}
+
+  - id: draft
+    type: draft.template
+    params:
+      provider: offline      # set to "claude" to use the optional Claude adapter
+      model: claude-sonnet-5-5
+      dir: drafts
+
+  - id: log
+    type: log.sheet
+    params:
+      csv: triage_log.csv
+      xlsx: triage_sheet.xlsx
+
+  - id: digest
+    type: digest.daily
+    params:
+      markdown: daily_digest.md
+      top_n: 8
+
+connections:
+  - [ingest, classify]
+  - [classify, extract]
+  - [extract, priority]
+  - [priority, route]
+  - [route, draft]
+  - [draft, log]
+  - [log, digest]

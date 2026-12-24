@@ -1,0 +1,9 @@
+[DRAFT - NOT SENT - requires human review before sending]
+Subject: Re: Help needed - client portal issue
+
+Hi Uma,
+
+Thanks for reporting this (ticket TCK-32463). Our support engineer is looking into it and will update you within 2 hours. If anything changes, reply to this email.
+
+Best,
+Brightloom Support

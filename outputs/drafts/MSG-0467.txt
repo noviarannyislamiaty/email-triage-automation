@@ -1,0 +1,9 @@
+[DRAFT - NOT SENT - requires human review before sending]
+Subject: Re: [TCK-87354] Problem with our client portal
+
+Hi Tomas,
+
+Thanks for reporting this (ticket TCK-87354). Our support engineer is looking into it and will update you within 8 hours. If anything changes, reply to this email.
+
+Best,
+Brightloom Support

@@ -1,0 +1,9 @@
+[DRAFT - NOT SENT - requires human review before sending]
+Subject: Re: Help needed - checkout issue
+
+Hi Ines,
+
+Thanks for reporting this (ticket TCK-11846). Our support engineer is looking into it and will update you within 8 hours. If anything changes, reply to this email.
+
+Best,
+Brightloom Support

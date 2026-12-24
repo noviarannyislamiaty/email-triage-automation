@@ -1,0 +1,219 @@
+{
+  "name": "brightloom-inbox-triage (n8n sketch)",
+  "nodes": [
+    {
+      "id": "node-1",
+      "name": "Read Shared Inbox (IMAP)",
+      "type": "n8n-nodes-base.emailReadImap",
+      "typeVersion": 2,
+      "position": [
+        240,
+        300
+      ],
+      "parameters": {
+        "mailbox": "INBOX",
+        "format": "resolved",
+        "options": {}
+      },
+      "notes": "Local: ingest.json reads data/emails.json. In n8n, IMAP trigger on the shared inbox. (local id: ingest)"
+    },
+    {
+      "id": "node-2",
+      "name": "Classify Category",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        460,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.TRIAGE_API}}/classify",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {subject: $json.subject, body: $json.text} }}"
+      },
+      "notes": "Local: classify.tfidf_logreg (TF-IDF + LogisticRegression). (local id: classify)"
+    },
+    {
+      "id": "node-3",
+      "name": "Extract Entities",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        680,
+        300
+      ],
+      "parameters": {
+        "language": "javaScript",
+        "jsCode": "// port of triage/enrich.py extract_entities()\nreturn $input.all();"
+      },
+      "notes": "Local: extract.regex (invoice/ticket ids, amounts, dates, phones, URLs). (local id: extract)"
+    },
+    {
+      "id": "node-4",
+      "name": "Priority Score",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        900,
+        300
+      ],
+      "parameters": {
+        "language": "javaScript",
+        "jsCode": "// port of triage/enrich.py priority_score() + bucket()\nreturn $input.all();"
+      },
+      "notes": "Local: priority.score (weights from YAML). (local id: priority)"
+    },
+    {
+      "id": "node-5",
+      "name": "Route by Category",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [
+        1120,
+        300
+      ],
+      "parameters": {
+        "mode": "rules",
+        "rules": {
+          "values": []
+        }
+      },
+      "notes": "Local: route.rules. One Switch output per queue + human-review fallback. (local id: route)"
+    },
+    {
+      "id": "node-6",
+      "name": "Create Reply Draft",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1340,
+        300
+      ],
+      "parameters": {
+        "language": "javaScript",
+        "jsCode": "// template fill; output saved as draft only, never sent\nreturn $input.all();"
+      },
+      "notes": "Local: draft.template. Drafts are NEVER sent; a human sends from the mail client. (local id: draft)"
+    },
+    {
+      "id": "node-7",
+      "name": "Log to Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1560,
+        300
+      ],
+      "parameters": {
+        "operation": "append",
+        "documentId": "=REPLACE_WITH_SHEET_ID",
+        "sheetName": "triage_log"
+      },
+      "notes": "Local: log.sheet writes outputs/triage_log.csv and triage_sheet.xlsx. (local id: log)"
+    },
+    {
+      "id": "node-8",
+      "name": "Daily Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1780,
+        300
+      ],
+      "parameters": {
+        "language": "javaScript",
+        "jsCode": "// aggregate by day\nreturn $input.all();"
+      },
+      "notes": "Local: digest.daily writes outputs/daily_digest.md. In n8n, run from a Schedule Trigger. (local id: digest)"
+    }
+  ],
+  "connections": {
+    "Read Shared Inbox (IMAP)": {
+      "main": [
+        [
+          {
+            "node": "Classify Category",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify Category": {
+      "main": [
+        [
+          {
+            "node": "Extract Entities",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Entities": {
+      "main": [
+        [
+          {
+            "node": "Priority Score",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Priority Score": {
+      "main": [
+        [
+          {
+            "node": "Route by Category",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Category": {
+      "main": [
+        [
+          {
+            "node": "Create Reply Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Reply Draft": {
+      "main": [
+        [
+          {
+            "node": "Log to Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log to Sheet": {
+      "main": [
+        [
+          {
+            "node": "Daily Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "generatedFrom": "workflows/triage_workflow.yaml",
+    "note": "Sketch for documentation; not imported/tested in a live n8n instance."
+  }
+}
